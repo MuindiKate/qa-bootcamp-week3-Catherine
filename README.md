@@ -56,3 +56,26 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+
+## Day 12: SQL data checks and Python basics
+
+### SQL (`sql/data-quality.sql`)
+Queries against `data/shop.db` that return the rows breaking each rule (0 rows = rule holds):
+- Rule 1, orders with a customer that exists: **broken** (3 orders point to missing customers)
+- Rule 2, unique customer emails: **broken** (2 emails used twice)
+- Rule 3, quantity of at least 1: **broken** (4 items with 0 or negative quantity)
+- Rule 4, no negative stock: **holds** (proved with a looser `stock < 10` check)
+- Rule 5, every order has items: **broken** (2 orders with no items)
+- Stretch, order totals vs items: order 57 is 10.00 higher than its items
+
+Run them in DBeaver connected to `data/shop.db`. Read only, no INSERT/UPDATE/DELETE.
+
+### Python
+- `python_basics/`: code-along files for dictionaries, functions and conditionals
+- `src/profile_validator.py`: Python port of my Week 2 TypeScript profile validator
+
+Run with:
+    source venv/Scripts/activate
+    py python_basics/dictionaries.py
+    py src/profile_validator.py
