@@ -79,3 +79,32 @@ Run with:
     source venv/Scripts/activate
     py python_basics/dictionaries.py
     py src/profile_validator.py
+
+    ## Day 13: pytest
+
+### How to run
+```
+source venv/Scripts/activate
+pip install requests
+pytest -v
+```
+Run one file: `pytest tests/test_api.py -v`
+
+### What each test file covers
+- `tests/test_pytest_basics.py`: code-along from the pytest video (asserts, `pytest.raises`, parametrize). Uses `src/basics.py`.
+- `tests/test_profile_validator.py`: one parametrized test for `is_notified`, covering 5 cases (yesterday's 3 users, notifications turned off, and a string instead of a boolean).
+- `tests/test_api.py`: `GET /products` returns 200 with a total above 0, and the first product has a name and a valid price.
+- `tests/test_cart.py`: uses the `cart` fixture. Adding a product works, and a missing quantity returns 422.
+- `tests/test_shop_data.py`: uses the read-only `db` fixture to turn the SQL rules into tests.
+- `tests/conftest.py`: the `cart` fixture (creates a cart, deletes it afterwards even if the test fails) and the `db` fixture (opens `data/shop.db` read-only, closes it afterwards).
+
+### Tests that fail on purpose
+4 tests in `test_shop_data.py` fail because the data in shop.db breaks the rules. These are real product problems, not broken tests:
+- orders with missing customers (3)
+- duplicate emails (2)
+- quantities below 1 (4)
+- orders with no items (2)
+
+`test_no_product_has_negative_stock` passes.
+
+The API tests depend on the shared practice site. A timeout there is an environment problem.
