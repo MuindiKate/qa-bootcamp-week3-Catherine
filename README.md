@@ -76,11 +76,14 @@ Run them in DBeaver connected to `data/shop.db`. Read only, no INSERT/UPDATE/DEL
 - `src/profile_validator.py`: Python port of my Week 2 TypeScript profile validator
 
 Run with:
-    source venv/Scripts/activate
-    py python_basics/dictionaries.py
-    py src/profile_validator.py
 
-    ## Day 13: pytest
+```
+source venv/Scripts/activate
+py python_basics/dictionaries.py
+py src/profile_validator.py
+```
+
+## Day 13: pytest
 
 ### How to run
 ```
@@ -108,3 +111,22 @@ Run one file: `pytest tests/test_api.py -v`
 `test_no_product_has_negative_stock` passes.
 
 The API tests depend on the shared practice site. A timeout there is an environment problem.
+
+## Day 14: AI testing and evaluation
+
+### How to run
+- `pytest` runs the regression tests in `tests/`
+- `pytest experiments/` runs today's chatbot experiments (they're kept separate on purpose)
+
+### What's new
+- `experiments/test_chatbot_rules.py`: my own good/bad labels for all 20 chatbot answers, a key-phrase `rule_check`, a difflib similarity check (threshold 0.65) and a pass-at-k test for question 1 (8 out of 10 must pass). Failures here show where a check disagrees with my labels.
+- `tests/test_agent.py`: regression tests for the mock support agent. Expected values come from the agent's rules, not from its output. Four checks per request: right tools (and no forbidden ones), exact arguments, final order statuses, and number of steps.
+
+### Tests that fail on purpose
+- `tests/test_agent.py`: 10 failures from real agent defects:
+  - cancel 1002 takes 6 steps, with extra lookups and emails
+  - refund 2001 sends the amount as the string `'80'`
+  - cancel 2002 (delivered) issues a 55.0 refund instead of refusing
+  - a status question about 1003 cancels the order
+- `tests/test_shop_data.py`: 4 failures from bad data in shop.db (from Day 13)
+- `experiments/`: 8 disagreements between my checks and my labels (all on correct paraphrases), and the pass-at-k test passes or fails depending on the run
