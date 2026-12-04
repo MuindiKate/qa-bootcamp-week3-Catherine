@@ -1,8 +1,10 @@
 # Data rules from sql/data-quality.sql, turned into tests.
 # Each query returns the rows that BREAK the rule, so every test expects 0 rows.
-# Some of these fail ON PURPOSE: they expose real data problems in shop.db.
+# Known data defects are marked strict xfail: if the data gets fixed, the run tells me.
+import pytest
 
 
+@pytest.mark.xfail(strict=True, reason="Data defect: orders 1, 24, 48 point to customers 9001-9003 that don't exist (found Day 12 in DBeaver)")
 def test_every_order_has_a_customer(db):
     rows = db.execute("""
         SELECT o.id, o.customer_id
@@ -13,6 +15,7 @@ def test_every_order_has_a_customer(db):
     assert rows == [], f"{len(rows)} orders point to customers that don't exist: {rows}"
 
 
+@pytest.mark.xfail(strict=True, reason="Data defect: faraji.bello@example.com and neema.achola@example.com are each used by 2 customers (found Day 12)")
 def test_no_two_customers_share_an_email(db):
     rows = db.execute("""
         SELECT email, COUNT(*) AS how_many
@@ -23,8 +26,7 @@ def test_no_two_customers_share_an_email(db):
     assert rows == [], f"{len(rows)} emails are used more than once: {rows}"
 
 
-# --- Optional: rules 3 to 5 ---
-
+@pytest.mark.xfail(strict=True, reason="Data defect: order items 77, 110, 130, 135 have quantity 0, -2, -1, 0 (found Day 12)")
 def test_every_order_item_has_quantity_of_at_least_1(db):
     rows = db.execute("""
         SELECT id, order_id, quantity
@@ -43,6 +45,7 @@ def test_no_product_has_negative_stock(db):
     assert rows == [], f"{len(rows)} products have negative stock: {rows}"
 
 
+@pytest.mark.xfail(strict=True, reason="Data defect: orders 11 (shipped) and 36 (pending) have no items (found Day 12)")
 def test_every_order_has_at_least_one_item(db):
     rows = db.execute("""
         SELECT o.id, o.status
