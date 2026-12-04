@@ -130,3 +130,29 @@ The API tests depend on the shared practice site. A timeout there is an environm
   - a status question about 1003 cancels the order
 - `tests/test_shop_data.py`: 4 failures from bad data in shop.db (from Day 13)
 - `experiments/`: 8 disagreements between my checks and my labels (all on correct paraphrases), and the pass-at-k test passes or fails depending on the run
+
+## Day 15: Week 3 capstone
+
+### Areas tested
+- **B, shop database** (`tests/test_capstone_db.py`): 5 of my own integrity rules, run as one parametrized test against the read-only `db` fixture: order totals match their items, every item points to a real product, prices are above zero, emails have a valid shape, and no order is created before its customer signed up.
+- **C, support agent** (`tests/test_capstone_agent.py`): requests the rules forbid (refunding a delivered order with no fault, refunding a pending order, cancelling a delivered order) must change nothing, and valid cancel requests worded the way a real customer would write them should still work.
+- I left out **A, the API**, because the shared practice site has been unreliable, and I already test it in `test_api.py` and `test_cart.py`.
+
+### How to run
+```
+source venv/Scripts/activate      # Windows Git Bash
+pip install -r requirements.txt
+pytest -rx                        # regression suite; -rx shows why each xfail is expected
+pytest experiments/               # Thursday's chatbot experiments, kept separate on purpose
+```
+Expected result: **40 passed, 17 xfailed, 0 failed.**
+
+### Tests expected to fail (strict xfail)
+Every known defect is marked `xfail(strict=True)` with a reason saying what's wrong and how I found it:
+- **Data (5):** orders with missing customers, duplicate emails, quantities below 1, orders with no items (`test_shop_data.py`), and order 57's total not matching its items (`test_capstone_db.py`).
+- **Agent (12):** cancel 1002 takes 6 steps; refund 2001 sends the amount as the string `'80'`; cancel 2002 issues a refund instead of refusing; a status question cancels 1003 (`test_agent.py`); reworded valid cancels get "Sorry, I can't help with that." (`test_capstone_agent.py`).
+
+With `strict=True`, if a marked test starts passing, pytest reports it as a failure (XPASS strict), so as soon as a defect is fixed, the run goes red and tells me to check the fix and remove the mark, instead of the test quietly passing.
+
+### Environment
+The API and cart tests call the shared practice site. If it can't be reached at all, they're **skipped** with a reason, not failed, because that's an environment problem. A wrong status code or wrong data still fails normally.
