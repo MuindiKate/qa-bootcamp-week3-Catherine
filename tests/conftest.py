@@ -20,7 +20,8 @@ def cart():
     yield cart_id
 
     # Cleanup: runs after the test, even if it failed
-    requests.delete(f"{API}/carts/{cart_id}", headers=HEADERS, timeout=10)
+    response = requests.delete(f"{API}/carts/{cart_id}", headers=HEADERS, timeout=10)
+    assert response.status_code in (200, 204), f"Cart cleanup failed: DELETE returned {response.status_code}"
 
 
 @pytest.fixture
